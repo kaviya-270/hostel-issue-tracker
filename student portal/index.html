@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel Issue Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page-wrap">
+    <!-- 1. STUDENT ENTRY / LOGIN PAGE (ALWAYS FIRST ON LINK OPEN) -->
+    <section id="entry-section" class="card">
+      <div class="brand-head">
+        <span class="badge-pill">Hostel Portal</span>
+        <h1>Hostel Issue Tracker</h1>
+        <p class="subtitle">Student Login</p>
+      </div>
+
+      <form id="entry-form">
+        <div class="field">
+          <label for="student-name">Name</label>
+          <input type="text" id="student-name" placeholder="Type your name" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="student-dept">Department</label>
+            <select id="student-dept" required>
+              <option value="">Select</option>
+              <option value="IT">IT</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="student-year">Year</label>
+            <select id="student-year" required>
+              <option value="">Select</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="continue-btn" class="btn-primary">Continue</button>
+      </form>
+    </section>
+
+    <!-- 2. COMPLAINT PAGE -->
+    <section id="complaint-section" class="card hidden">
+      <div class="header-row">
+        <div>
+          <h2>Raise a Complaint</h2>
+        </div>
+        <button type="button" id="logout-btn" class="btn-logout">Logout</button>
+      </div>
+
+      <form id="complaint-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="hostel-block">Hostel Block</label>
+            <input type="text" id="hostel-block" placeholder="Type hostel block" required />
+          </div>
+
+          <div class="field">
+            <label for="room-number">Room Number</label>
+            <input type="text" id="room-number" placeholder="Type room number" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="">Select</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Cleaning">Cleaning</option>
+              <option value="Wi-Fi">Wi-Fi</option>
+              <option value="Mess/Food">Mess/Food</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" required>
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="issue-title">Issue Title</label>
+          <input type="text" id="issue-title" placeholder="Short title of the issue" required />
+        </div>
+
+        <div class="field">
+          <label for="issue-details">Details</label>
+          <textarea id="issue-details" rows="3" placeholder="Describe the problem..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="damage-photo" class="camera-trigger">Damage Photo</label>
+          <input type="file" id="damage-photo" accept="image/*" capture="environment" hidden />
+          <div id="photo-preview-wrap" class="preview-wrap hidden">
+            <img id="photo-preview-img" alt="Damage preview" />
+            <button type="button" id="remove-photo-btn" class="btn-remove">Remove</button>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-complaint-btn" class="btn-primary">Submit Complaint</button>
+      </form>
+      <p id="status-msg" class="status-msg"></p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warden Complaints</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    button {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .del-btn {
+      background: #dc2626;
+      padding: 8px 14px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .del-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .card {
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .title {
+      margin: 0;
+      font-size: 17px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .urgent {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .normal {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    img {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .msg {
+      background: #fff;
+      padding: 18px;
+      border-radius: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Warden Complaints</h1>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+    <div id="list" class="msg">Loading...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      orderBy,
+      doc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyB5YeekDOKa3w4uXdsgpf7ALcfR-dQ7m8U",
+      authDomain: "hostel-issue-tracker-3dff5.firebaseapp.com",
+      projectId: "hostel-issue-tracker-3dff5",
+      storageBucket: "hostel-issue-tracker-3dff5.firebasestorage.app",
+      messagingSenderId: "476105146352",
+      appId: "1:476105146352:web:b75122b8a41ed358f4e735",
+      measurementId: "G-EW9KN9F9FS"
+    });
+
+    const db = getFirestore(app);
+    const list = document.getElementById("list");
+
+    const fieldOrder = [
+      "studentName",
+      "rollNumber",
+      "phone",
+      "department",
+      "year",
+      "hostelBlock",
+      "roomNumber",
+      "location",
+      "category",
+      "details",
+      "createdAt"
+    ];
+
+    const labels = {
+      studentName: "Student",
+      rollNumber: "Roll No",
+      phone: "Phone",
+      department: "Department",
+      year: "Year",
+      hostelBlock: "Hostel Block",
+      roomNumber: "Room",
+      location: "Location",
+      category: "Category",
+      details: "Details",
+      createdAt: "Submitted At"
+    };
+
+    const hiddenKeys = new Set(["issueTitle", "priority", "damagePhoto", "status"]);
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatLabel(key) {
+      if (labels[key]) return labels[key];
+      return key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
+    }
+
+    function formatValue(val) {
+      if (val === null || val === undefined || val === "") return "-";
+      if (typeof val === "object" && typeof val.toDate === "function") {
+        return val.toDate().toLocaleString("en-IN");
+      }
+      if (typeof val === "object") return JSON.stringify(val);
+      return String(val);
+    }
+
+    function getOrderedEntries(data) {
+      const entries = [];
+      const seen = new Set();
+
+      for (const key of fieldOrder) {
+        if (key in data && !hiddenKeys.has(key)) {
+          entries.push([key, data[key]]);
+          seen.add(key);
+        }
+      }
+
+      for (const [key, val] of Object.entries(data)) {
+        if (!hiddenKeys.has(key) && !seen.has(key)) {
+          entries.push([key, val]);
+        }
+      }
+
+      return entries;
+    }
+
+    async function loadComplaints() {
+      list.className = "msg";
+      list.textContent = "Loading...";
+      try {
+        let snap;
+        try {
+          snap = await getDocs(query(collection(db, "complaints"), orderBy("createdAt", "desc")));
+        } catch {
+          snap = await getDocs(collection(db, "complaints"));
+        }
+
+        if (snap.empty) {
+          list.textContent = "No complaints yet.";
+          return;
+        }
+
+        list.className = "";
+        list.innerHTML = "";
+
+        snap.forEach((docSnap) => {
+          const c = docSnap.data();
+          const cls = c.priority === "Urgent" ? "urgent" : "normal";
+          const rows = getOrderedEntries(c)
+            .map(([key, val]) => `<p><b>${escapeHtml(formatLabel(key))}:</b> ${escapeHtml(formatValue(val))}</p>`)
+            .join("");
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="head">
+              <h3 class="title">${escapeHtml(c.issueTitle || "Issue")}</h3>
+              <span class="badge ${cls}">${escapeHtml(c.priority || "Normal")}</span>
+            </div>
+            ${rows}
+            ${c.damagePhoto ? `<img src="${escapeHtml(c.damagePhoto)}" alt="Damage photo" />` : ""}
+            <button class="del-btn" type="button" data-id="${escapeHtml(docSnap.id)}">Delete</button>
+          `;
+
+          const delBtn = card.querySelector(".del-btn");
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("Delete this complaint?")) return;
+            delBtn.disabled = true;
+            delBtn.textContent = "Deleting...";
+            try {
+              await deleteDoc(doc(db, "complaints", docSnap.id));
+              card.remove();
+              if (!list.querySelector(".card")) {
+                list.className = "msg";
+                list.textContent = "No complaints yet.";
+              }
+            } catch (err) {
+              delBtn.disabled = false;
+              delBtn.textContent = "Delete";
+              alert("Delete error: " + err.message);
+            }
+          });
+
+          list.appendChild(card);
+        });
+      } catch (e) {
+        list.className = "msg";
+        list.textContent = "Error: " + e.message;
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", loadComplaints);
+    loadComplaints();
+  </script>
+</body>
+</html>

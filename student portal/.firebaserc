@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "hostel-issue-tracker-3dff5"
+  },
+  "targets": {
+    "hostel-issue-tracker-3dff5": {
+      "hosting": {
+        "student": [
+          "student-complaint-id"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warden Complaints</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 20px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; padding: 16px 20px; border-radius: 14px;
+      margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 8px;
+      background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .title { margin: 0; font-size: 17px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .urgent { background: #fee2e2; color: #dc2626; }
+    .normal { background: #e0f2fe; color: #0369a1; }
+    p { margin: 4px 0; font-size: 14px; color: #334155; }
+    img { margin-top: 10px; width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
+    .msg { background: #fff; padding: 32px; text-align: center; border-radius: 14px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Warden Complaints</h1>
+      <button id="refresh" class="btn">Refresh</button>
+    </div>
+    <div id="list" class="msg">Loading...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyB5YeekDOKa3w4uXdsgpf7ALcfR-dQ7m8U",
+      authDomain: "hostel-issue-tracker-3dff5.firebaseapp.com",
+      projectId: "hostel-issue-tracker-3dff5",
+      storageBucket: "hostel-issue-tracker-3dff5.firebasestorage.app",
+      messagingSenderId: "476105146352",
+      appId: "1:476105146352:web:b75122b8a41ed358f4e735",
+      measurementId: "G-EW9KN9F9FS"
+    });
+
+    const db = getFirestore(app);
+    const list = document.getElementById("list");
+
+    async function loadComplaints() {
+      list.className = "msg";
+      list.textContent = "Loading...";
+      try {
+        const q = query(collection(db, "complaints"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          list.textContent = "No complaints yet.";
+          return;
+        }
+        list.className = "";
+        list.innerHTML = "";
+        snap.forEach((doc) => {
+          const c = doc.data();
+          const cls = c.priority === "Urgent" ? "urgent" : "normal";
+          list.innerHTML += `
+            <div class="card">
+              <div class="head">
+                <h3 class="title">${c.issueTitle || "Issue"}</h3>
+                <span class="badge ${cls}">${c.priority || "Normal"}</span>
+              </div>
+              <p><b>Location:</b> ${c.hostelBlock || "-"}, Room ${c.roomNumber || "-"}</p>
+              <p><b>Category:</b> ${c.category || "-"}</p>
+              <p><b>Student:</b> ${c.studentName || "-"} (${c.department || "-"}, ${c.year || "-"})</p>
+              <p><b>Details:</b> ${c.details || "-"}</p>
+              ${c.damagePhoto ? `<img src="${c.damagePhoto}" alt="Damage photo" />` : ""}
+            </div>
+          `;
+        });
+      } catch (e) {
+        list.className = "msg";
+        list.textContent = "Error: " + e.message;
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", loadComplaints);
+    loadComplaints();
+  </script>
+</body>
+</html>
